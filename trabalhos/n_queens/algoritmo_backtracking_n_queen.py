@@ -1,76 +1,65 @@
 """
 Trabalho 1 Problema das N-Rainhas
 TIPO DE SOLUÇÃO: recursão com backtracking
-Alunos: Bruno Campos, Elisa de Mattos Rosá, Filipe Voges"""
+Alunos: Bruno Campos, Elisa de Mattos Rosá, Filipe Voges
+
+Uso: python algoritmo_backtracking_n_queen.py [N] [--imprimir]
+"""
+import sys
 
 
 class NRainhas:
-    # n_rainhas eh o numero de rainhas inserido na função main
-    def __init__(self, n_rainhas):
+    def __init__(self, n_rainhas, imprimir=False):
         self.n_rainhas = n_rainhas
+        self.imprimir = imprimir
         self.n_solucoes = 0
-        self.solucao()
 
     def solucao(self):
-        """Função que retorna o numero de soluções encontradas"""
-        positions = self.n_rainhas
-        #print(type(positions))
-        # atribui positions a uma lista de inteiros e multipla para formar o tabuleiro
-        positions *= [self.n_rainhas]
-        #print(type(positions))
+        """Conta (e opcionalmente imprime) todas as soluções. Retorna o número de soluções."""
+        self.n_solucoes = 0
+        # positions[linha] = coluna da rainha naquela linha
+        positions = [-1] * self.n_rainhas
         self.put_rainha(positions, 0)
-        return print(f"Encontrado {self.n_solucoes} soluções.")
-
+        return self.n_solucoes
 
     def put_rainha(self, positions, linha_alvo):
-        """Insere uma rainha no linha_alvo verificando todos os N possíveis.
-        Se um local válido é encontrado, a função chama a si mesma e insere uma rainha
-         na próxima linha até que todas as N rainhas sejam colocadas na placa NxN."""
-        # se todas as linhas (n_rainhas) estão ocupadas, chama a funcao para imprimir o tabuleiro
+        """Insere uma rainha na linha_alvo testando todas as N colunas.
+        Se um local válido é encontrado, a função chama a si mesma para a próxima linha;
+        ao retornar, tenta a próxima coluna (backtracking)."""
         if linha_alvo == self.n_rainhas:
-            self.imprime_tabuleiro(positions)
-            #self.imprime_posicao_linha(positions)
             self.n_solucoes += 1
-        else:
-            # para todas as colunas tente colocar uma rainha
-            for coluna in range(self.n_rainhas):
-                if self.backtracking(positions, linha_alvo, coluna):
-                    positions[linha_alvo] = coluna
-                    self.put_rainha(positions, linha_alvo + 1)
+            if self.imprimir:
+                self.imprime_tabuleiro(positions)
+            return
 
+        for coluna in range(self.n_rainhas):
+            if self.eh_seguro(positions, linha_alvo, coluna):
+                positions[linha_alvo] = coluna
+                self.put_rainha(positions, linha_alvo + 1)
 
-    def backtracking(self, positions, linha_ocupada, coluna):
-        """Verifique se uma determinada posição está sob ataque de qualquer uma das
-         rainhas colocadas anteriormente (verifique a coluna e as posições diagonais)"""
-        for i in range(linha_ocupada):
-            if positions[i] == coluna or \
-                positions[i] - i == coluna - linha_ocupada or \
-                positions[i] + i == coluna + linha_ocupada:
+    @staticmethod
+    def eh_seguro(positions, linha_alvo, coluna):
+        """Verifica se a posição não está sob ataque das rainhas das linhas anteriores
+        (mesma coluna ou mesma diagonal)."""
+        for linha in range(linha_alvo):
+            if positions[linha] == coluna or \
+                    positions[linha] - linha == coluna - linha_alvo or \
+                    positions[linha] + linha == coluna + linha_alvo:
                 return False
         return True
 
     def imprime_tabuleiro(self, positions):
         for linha in range(self.n_rainhas):
-            line = ""
-            for coluna in range(self.n_rainhas):
-                if positions[linha] == coluna:
-                    line += "Q "
-                else:
-                    line += ". "
-            #print(line)
-        #print("\n")
-
-    def imprime_posicao_linha(self, positions):
-        """função para verificar a posicao de cada rainha"""
-        line = ""
-        for i in range(self.n_rainhas):
-            line += str(positions[i]) + " "
-        #print(line)
+            print(" ".join("Q" if positions[linha] == coluna else "." for coluna in range(self.n_rainhas)))
+        print()
 
 
 def main():
-    NRainhas(20)
-    print('fim')
+    # contar todas as soluções cresce muito rápido (N=20 tem ~39 bilhões); 8 é o caso clássico
+    n_rainhas = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8
+    imprimir = '--imprimir' in sys.argv
+    n_solucoes = NRainhas(n_rainhas, imprimir).solucao()
+    print(f"Encontradas {n_solucoes} soluções para N={n_rainhas}.")
 
 
 if __name__ == "__main__":

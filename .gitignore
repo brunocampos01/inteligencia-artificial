@@ -17,11 +17,17 @@ build/
 dist/
 venv/
 
-# Python-boilerplate auto generated files
-src/ejudge_server/__meta__.py
+.venv/
+.pytest_cache/
 
-# IDEs
+# Third-party tools (download Protégé from https://protege.stanford.edu/)
+trabalhos/owl/Protege-*/
+
+# IDEs and OS
 .idea/
+.vscode/
+.DS_Store
+Thumbs.db
 
 # Testing and temporary files
 .tox/

@@ -2,14 +2,14 @@ Soft Computing
 
 https://towardsdatascience.com/fuzzy-logic-and-how-it-is-curing-cancer-dc6bcc961ded
 
-<img src="img/001.png" align="center" height=auto width=80%/>
+<img src="../../img/001.png" align="center" height=auto width=80%/>
 
 # Lógica Fuzzy
 O termo difuso se refere a coisas que não são claras ou coisas vagas. No mundo real, muitas vezes encontramos uma situação em que não podemos determinar se o estado é True ou False; 
 
 No valor True do sistema booleano, 1.0 representa o valor verdadeiro absoluto e 0.0 representa o valor False absoluto. Mas no sistema difuso, não há lógica para True absoluta e valor False absoluto. Mas na lógica fuzzy, há um valor intermediário muito presente que é parcialmente verdadeiro e parcialmente falso.
 
-<img src="img/03.png" align="center" height=auto width=80%/>
+<img src="../../img/03.png" align="center" height=auto width=80%/>
 
 https://colab.research.google.com/drive/13nqdB-kHLIMUxemuQJfnV1bqrLzM3hPS
 https://pythonhosted.org/scikit-fuzzy/auto_examples/plot_tipping_problem_newapi.html
@@ -24,7 +24,7 @@ http://monografias.poli.ufrj.br/monografias/monopoli10017168.pdf
 A lógica fuzzy está intimamente relacionada aos conjuntos, assim como a lógica bivariada tradicional. Na verdade, os conjuntos clássicos são subconjuntos de conjuntos difusos. Isso significa que a lógica bivariada são casos especiais de lógica difusa.
 
 
-<img src="img/11_fuzzy_and_crisp.png" align="center" height=auto width=80%/>
+<img src="../../img/11_fuzzy_and_crisp.png" align="center" height=auto width=80%/>
 
 os conjuntos fuzzy permitem que os elementos pertençam a um determinado conjunto com um certo grau - pertinência parcial.
 
@@ -50,7 +50,7 @@ os conjuntos fuzzy permitem que os elementos pertençam a um determinado conjunt
 ### Conjutos Fuzzy
 Um conjuto difuso não tem bem definido o que são os limites.
 
-<img src="img/01.png" align="center" height=auto width=80%/>
+<img src="../../img/01.png" align="center" height=auto width=80%/>
 
 Conjuntos Clássicos X Conjuntos Fuzzy 
 
@@ -60,7 +60,7 @@ Conjuntos Clássicos X Conjuntos Fuzzy
 
 Um Conjunto Fuzzy é um conjunto cuja função de pertinência não é determinística e sim probabilística. Por exemplo:
 
-<img src="img/02.png" align="center" height=auto width=100%/>
+<img src="../../img/02.png" align="center" height=auto width=100%/>
 
 Conjuntos Clássicos X Conjuntos Fuzzy 
 
@@ -73,10 +73,10 @@ pessoas altas (pertence com grau de pertinência 0).
 – No Conjunto FUZZY abaixo uma pessoa com 1.70 pertence ao conjunto de
 pessoas altas com pertinência 0.8.
 
-<img src="img/06.png" align="center" height=auto width=100%/>
+<img src="../../img/06.png" align="center" height=auto width=100%/>
 
-<img src="img/07.png" align="center" height=auto width=100%/>
-<img src="img/09.png" align="center" height=auto width=100%/>
+<img src="../../img/07.png" align="center" height=auto width=100%/>
+<img src="../../img/09.png" align="center" height=auto width=100%/>
 
 
 ### Variável linguistica
@@ -84,14 +84,14 @@ pessoas altas com pertinência 0.8.
 Exemplo: baixo, médio, alto, quente, frio, ...., e outros usados
 para definir estados de uma variável.
 
-<img src="img/04.png" align="center" height=auto width=100%/>
+<img src="../../img/04.png" align="center" height=auto width=100%/>
 
-<img src="img/05.png" align="center" height=auto width=100%/>
+<img src="../../img/05.png" align="center" height=auto width=100%/>
 
 
 ## Terminologia
 
-<img src="img/10.png" align="center" height=auto width=100%/>
+<img src="../../img/10.png" align="center" height=auto width=100%/>
 
 ### Grau de Pertinência
 Como descrito anteriormente, o valor de pertinência determina o quanto um objeto pertence a um Conjunto Fuzzy. Assim sendo, um “Conjunto Fuzzy é caracterizado por uma função de pertinência que mapeia os elementos de um
@@ -115,7 +115,7 @@ pyplot.plot(sample_space, pdf)
 pyplot.show()
 ```
 
-<img src="img/gaussian.png" align="center" height=auto width=100%/>
+<img src="../../img/gaussian.png" align="center" height=auto width=100%/>
 
 ```python
 # plot the gaussian cdf
@@ -131,9 +131,9 @@ pyplot.plot(sample_space, cdf)
 pyplot.show()
 ```
 
-<img src="img/sigmoid.png" align="center" height=auto width=100%/>
+<img src="../../img/sigmoid.png" align="center" height=auto width=100%/>
 
-<img src="img/trapeziodal.png" align="center" height=auto width=100%/>
+<img src="../../img/trapeziodal.png" align="center" height=auto width=100%/>
 
 
 

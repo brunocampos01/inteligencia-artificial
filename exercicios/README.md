@@ -11,7 +11,7 @@ f. ( ) Dadas duas heurísticas admissíveis h1 e h2 tal que h1 > h2. Usando h1 e
 
 
 a) FALSO. Dependendo do nivel de profundidade a busca em profundidade pode nem encontrar a solucao.<br/>
-b) FALSO. A busca gulosa se dá pelo maior valor heurístico entre os passos alcançaveis, logo seus passos tem valor heuristico.<br/>
+b) VERDADEIRO. A busca gulosa expande o nó com o menor valor heurístico, ou seja, f(n) = h(n): o custo do caminho g(n) é ignorado (igual a zero).<br/>
 c) FALSO. É possível utilizar estratégias de busca diferentes ou iguais em cada direção de busca.<br/>
 Ex) largura x largura, profundidade x profundidade, ...<br/>
 d) FALSO. A busca gulosa é um mecanismo de busca heuristica que não garante a solução ótima.<br/>
@@ -35,7 +35,7 @@ f) FALSO. A árvore de busca será expandida com h(n) <= h*(n) onde h*(n) é o c
 * A*
 * Greedy Search
 
-#### Informed Search
+#### Local Search
 
 * Hill climbing
 * Simulated Annealing
@@ -57,7 +57,7 @@ f) FALSO. A árvore de busca será expandida com h(n) <= h*(n) onde h*(n) é o c
 RDF é uma linguagem para manipulação de documentos XML e que serve para chegar em níveis da web semântica. Pode ser descrita como um modelo de dados para representar meta-dados e descrever informações acessíveis por máquinas.
 
 ---
-### 4. Por que é difícil modelar o conhecimento de senso comum? Qual estratégia (representação de conhecimento, formas de aciocínio) você utilizaria?
+### 4. Por que é difícil modelar o conhecimento de senso comum? Qual estratégia (representação de conhecimento, formas de raciocínio) você utilizaria?
 A ontologia pode ser definida como um conjunto de conceitos para descrever áreas de conhecimento.......
 
 A melhor estratégia seria modelar com uma ontologia genérica para construir teorias básicas do mundo que sejam aplicáveis a qualquer domínio.
@@ -76,7 +76,7 @@ que o lobo não fique sozinho (sem o fazendeiro) com a ovelha e a ovelha não fi
 - Fila_margem_chegada = []<br/>
 
 **1º passo)** Tirar a ovelha da Fila_margem_origem.<br/>
-**2º passo)** atravesar a **ovelha**.<br/>
+**2º passo)** atravessar a **ovelha**.<br/>
 **3º passo)** Inserir a ovelha na Fila_margem_chegada.<br/>
 **4º passo)** voltar vazio.<br/>
 Fila_margem_origem = [lobo, repolho]<br/>

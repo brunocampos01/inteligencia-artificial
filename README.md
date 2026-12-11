@@ -7,11 +7,12 @@
 - [Busca](conteudos/topico2-busca.pdf)
   - [Resumo](#busca)
 - Representação do Conhecimento
-  - [Raciocício](conteudos/topico3-representacao_de_conhecimento_e_raciocinio.pdf)
+  - [Raciocínio](conteudos/topico3-representacao_de_conhecimento_e_raciocinio.pdf)
   - [Ontologia](conteudos/topico4-representacao_de_conhecimento_ontologias.pdf)
   - [Web Semântica](conteudos/topico5-representacao_de_conhecimento_web_semantica.pdf)
 - Agentes
-  - [Sistemas Multiagentes](conteudos/topico6-agentes_e_sistemas_multiagentes.pdf)
+  - [Agentes e Sistemas Multiagentes](conteudos/topico6-agentes_e_sistemas_multiagentes.pdf)
+  - [Sistemas Multiagentes](conteudos/topico7SistemasMultiagentes.pdf)
   - [Sistemas Multiagentes de Negociação](conteudos/topico8-sistemas_multiagentes_negociacao.pdf)
   - [Sistemas Multiagentes de Cooperação](conteudos/topico9-sistemas_multiagentes_cooperacao.pdf)
 
@@ -81,10 +82,10 @@ lista_nodos_visitados = []
 fila = ['a']
 
 
-if estado_atual is solucao:
+if estado_atual == solucao:
     return True
 else:
-    fila.pop(estado_atual)
+    fila.remove(estado_atual)
     lista_nodos_visitados.append(estado_atual)
 
     # estado_atual = 'a'
@@ -92,7 +93,7 @@ else:
     # fila = []
 ```
 
-4. Verifique se o `estado_atual` tem filhos, se tiver adicione na `fila`
+3. Verifique se o `estado_atual` tem filhos, se tiver adicione na `fila`
 ```python
 estado_atual = 'a'
 
@@ -100,7 +101,7 @@ lista_nodos_visitados = ['a']
 fila = []
 
 
-if len(node.estado_atual) > 0:
+if len(filhos[estado_atual]) > 0:
     fila.append('b')
     fila.append('c')
 
@@ -109,50 +110,50 @@ if len(node.estado_atual) > 0:
     # fila = ['b', 'c']
 ```
 
-5. Pegue um novo nodo
+4. Pegue um novo nodo
 ```python
 estado_atual = 'b'
 ```
 
 **NOTA:** até aqui é tudo igual para os métodos de busca em largura e profundidade.
 
-6. Verifique se é solução, se não for então remova da `fila` e adicione na `lista_nodos_visitados`
+5. Verifique se é solução, se não for então remova da `fila` e adicione na `lista_nodos_visitados`
 ```python
 estado_atual = 'b'
 
 lista_nodos_visitados = ['a']
 fila = ['b', 'c']
 
-if estado_atual is solucao:
+if estado_atual == solucao:
     return True
 else:
-    fila.pop(estado_atual)
+    fila.remove(estado_atual)
     lista_nodos_visitados.append(estado_atual)
 ```
 
-7. Verifique se o `estado_atual` tem filhos, se tiver adicione na `fila`
+6. Verifique se o `estado_atual` tem filhos, se tiver adicione na `fila`
 ```python
 estado_atual = 'b'
 
 lista_nodos_visitados = ['a', 'b']
-fila = []
+fila = ['c']
 
 
-if len(node.estado_atual) > 0:
-    # largura FIFO
-    fila.insert(index=-1, 'd')
-    fila.insert(index=-1, 'e')
+if len(filhos[estado_atual]) > 0:
+    # largura FIFO: filhos entram no fim da fila
+    fila.append('d')
+    fila.append('e')
     # estado_atual = 'b'
     # lista_nodos_visitados = ['a', 'b']
     # fila = ['c', "d", "e"] 
 
 
-    # profundidade LIFO
-    pilha.insert(index=0, 'd')
-    pilha.insert(index=0, 'e')
+    # profundidade LIFO: filhos entram no início da pilha
+    pilha = ['c']
+    pilha[0:0] = ['d', 'e']
     # estado_atual = 'b'
     # lista_nodos_visitados = ['a', 'b']
-    # pilha = ["d", "e", 'c'] 
+    # pilha = ['d', 'e', 'c']
 ```
 
 
@@ -166,6 +167,28 @@ if len(node.estado_atual) > 0:
 
 ### Profundidade
 <img src="img/Depth-First-Search.gif" align="center" height=auto width=100%/>
+
+---
+
+## Como executar
+Requer Python 3.8+.
+
+```bash
+pip install -r requirements.txt
+
+# 8-puzzle (Custo Uniforme / A*)
+python trabalhos/metodos_busca/busca.py
+
+# N-Rainhas com backtracking (padrão N=8)
+python trabalhos/n_queens/algoritmo_backtracking_n_queen.py 8 --imprimir
+
+# testes
+pytest
+```
+
+- Notebook de lógica fuzzy: `jupyter notebook trabalhos/fuzzy/gerenciamento_capital_trade_fuzzy.ipynb`
+- Exercícios em Prolog: `swipl exercicios/exercicios_prolog/exemplo_listas.pl`
+- Ontologia OWL: abra `trabalhos/owl/trabalho_02_brunocampos.owl` no [Protégé](https://protege.stanford.edu/)
 
 ---
 

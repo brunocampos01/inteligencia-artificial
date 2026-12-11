@@ -1,0 +1,7 @@
+# trabalhos/fuzzy notebook
+numpy
+scikit-fuzzy
+jupyter
+
+# tests
+pytest

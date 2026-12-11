@@ -1,471 +1,181 @@
-import copy
+"""
+8-puzzle resolvido com Custo Uniforme e A* (Russell & Norvig).
+
+Representação do estado: tupla com 9 inteiros (linha a linha), 0 é o espaço vazio.
+Fronteira: heap de prioridade ordenado por f(n) = g(n) + h(n).
+Nodos fechados: set com os estados já expandidos.
+"""
+import heapq
+import itertools
 import random
+
+LADO = 3
+META = (0, 1, 2, 3, 4, 5, 6, 7, 8)
+# posição (linha, coluna) de cada peça no estado meta
+POSICAO_META = {peca: divmod(indice, LADO) for indice, peca in enumerate(META)}
+# deslocamentos do espaço vazio: cima, baixo, esquerda, direita
+MOVIMENTOS = ((-1, 0), (1, 0), (0, -1), (0, 1))
+
+
+def eh_soluvel(estado):
+    """Um 8-puzzle é solucionável quando o número de inversões tem a mesma paridade da meta."""
+    def inversoes(e):
+        pecas = [p for p in e if p != 0]
+        return sum(1 for i, j in itertools.combinations(range(len(pecas)), 2) if pecas[i] > pecas[j])
+
+    return inversoes(estado) % 2 == inversoes(META) % 2
 
 
 def gerador_estado_aleatorio():
+    """Gera um estado aleatório sempre solucionável."""
+    while True:
+        estado = tuple(random.sample(range(LADO * LADO), LADO * LADO))
+        if eh_soluvel(estado):
+            return estado
+
+
+def eh_estado_final(estado):
+    return estado == META
+
+
+def expandir(estado):
+    """Retorna os estados filhos gerados ao mover o espaço vazio."""
+    vazio = estado.index(0)
+    linha, coluna = divmod(vazio, LADO)
+    filhos = []
+    for dl, dc in MOVIMENTOS:
+        nl, nc = linha + dl, coluna + dc
+        if 0 <= nl < LADO and 0 <= nc < LADO:
+            destino = nl * LADO + nc
+            novo = list(estado)
+            novo[vazio], novo[destino] = novo[destino], novo[vazio]
+            filhos.append(tuple(novo))
+    return filhos
+
+
+def h0(estado):
+    """Sem heurística: transforma o A* em busca de custo uniforme."""
+    return 0
+
+
+def h1(estado):
+    """Número de peças fora do lugar (o espaço vazio não conta, senão a heurística não é admissível)."""
+    return sum(1 for indice, peca in enumerate(estado) if peca != 0 and peca != META[indice])
+
+
+def h2(estado):
+    """Soma das distâncias de Manhattan de cada peça até a sua posição na meta (sem o espaço vazio)."""
+    total = 0
+    for indice, peca in enumerate(estado):
+        if peca == 0:
+            continue
+        linha, coluna = divmod(indice, LADO)
+        linha_meta, coluna_meta = POSICAO_META[peca]
+        total += abs(linha - linha_meta) + abs(coluna - coluna_meta)
+    return total
+
+
+HEURISTICAS = {
+    'custo_uniforme': h0,
+    'heuristica_simples': h1,
+    'heuristica_distancia': h2,
+}
+
+
+def buscar(tipo_busca, estado_inicial):
     """
-    Pode gerar estado não solucionáveis
+    A* genérico. Retorna um dict com o caminho (lista de estados) e as estatísticas,
+    ou None se o estado não tiver solução.
     """
-    line_1, line_2, line_3 = [], [], []
-    elemenodos = random.sample(range(1, 9), 8)
-    elemenodos.insert(random.randint(0, 9), 0)
+    heuristica = HEURISTICAS[tipo_busca]
+    desempate = itertools.count()  # evita comparar estados quando f(n) empata
 
-    for x in elemenodos:
-        if len(line_1) < 3:
-            line_1.append(x)
-        elif len(line_2) < 3:
-            line_2.append(x)
-        else:
-            line_3.append(x)
-
-    return [line_1, line_2, line_3, [0, None]]
-
-
-def eh_estado_final(tabuleiro):
-    if tabuleiro[0][0] != 0:
-        return False
-    if tabuleiro[0][1] != 1:
-        return False
-    if tabuleiro[0][2] != 2:
-        return False
-    if tabuleiro[1][0] != 3:
-        return False
-    if tabuleiro[1][1] != 4:
-        return False
-    if tabuleiro[1][2] != 5:
-        return False
-    if tabuleiro[2][0] != 6:
-        return False
-    if tabuleiro[2][1] != 7:
-        return False
-    if tabuleiro[2][2] != 8:
-        return False
-
-    return True
-
-
-def eh_repetido_tabuleiro(tabuleiro1, tabuleiro2):
-    """
-    Auxilia na garantia de não ter nodos repetidos
-    """
-    for i in range(3):
-        for j in range(3):
-            if tabuleiro1[i][j] != tabuleiro2[i][j]:
-                return False
-    return True
-
-
-def imprime_tabuleiro(tabuleiro, off=False):
-    if off is False:
-        print('Fronteira:', tabuleiro[3][0])
-        print(tabuleiro[0])
-        print(tabuleiro[1])
-        print(tabuleiro[2])
-        return None
-
-    return int(tabuleiro[3][0])
-
-
-def expandir(tabuleiro):
-    """
-    Retorna um conjunto de nodos filhos com as próximas jogadas possíveis
-    """
-    jogadas = []
-
-    # 1 se vazio esta no meio do tabuleirouleiro
-    if tabuleiro[1][1] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[1][1] = a[0][1]
-        a[0][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[1][1] = a[1][0]
-        a[1][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[1][1] = a[1][2]
-        a[1][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[1][1] = a[2][1]
-        a[2][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 2 se vazio esta no canodoo esquerdo superior
-    elif tabuleiro[0][0] == 0:
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[0][0] = a[1][0]
-        a[1][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[0][0] = a[0][1]
-        a[0][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 3 se vazio esta no canodoo direito superior
-    elif tabuleiro[0][2] == 0:
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[0][2] = a[1][2]
-        a[1][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[0][2] = a[0][1]
-        a[0][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 4 se vazio esta no canodoo inferior esquerdo
-    elif tabuleiro[2][0] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[2][0] = a[1][0]
-        a[1][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[2][0] = a[2][1]
-        a[2][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 5 se vazio esta no canodoo inferior direito
-    elif tabuleiro[2][2] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[2][2] = a[1][2]
-        a[1][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[2][2] = a[2][1]
-        a[2][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 6 se vazio esta no meio da linha de cima
-    elif tabuleiro[0][1] == 0:
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[0][1] = a[1][1]
-        a[1][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[0][1] = a[0][0]
-        a[0][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[0][1] = a[0][2]
-        a[0][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 7 se vazio esta no meio da linha de baixo
-    elif tabuleiro[2][1] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[2][1] = a[1][1]
-        a[1][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[2][1] = a[2][0]
-        a[2][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[2][1] = a[2][2]
-        a[2][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 8 se vazio esta no meio da coluna da esquerda
-    elif tabuleiro[1][0] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[1][0] = a[0][0]
-        a[0][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[1][0] = a[2][0]
-        a[2][0] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra esquerda
-        a = copy.deepcopy(tabuleiro)
-        a[1][0] = a[1][1]
-        a[1][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    # 9 se vazio esta no meio da coluna da direita
-    elif tabuleiro[1][2] == 0:
-        # move pra baixo
-        a = copy.deepcopy(tabuleiro)
-        a[1][2] = a[0][2]
-        a[0][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra cima
-        a = copy.deepcopy(tabuleiro)
-        a[1][2] = a[2][2]
-        a[2][2] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-        # move pra direita
-        a = copy.deepcopy(tabuleiro)
-        a[1][2] = a[1][1]
-        a[1][1] = 0
-        a[3][0] = a[3][0] + 1
-        a[3][1] = tabuleiro
-        jogadas.append(a)
-
-    return jogadas
-
-
-def imprime_caminho(tabuleiro):
-    print("\nCaminho para a solução:")
-    pilha = []
-
-    while tabuleiro[3][1] != None:
-        pilha.append(tabuleiro)
-        tabuleiro = tabuleiro[3][1]
-
-    pilha.append(tabuleiro)
-    tamanho_caminho = len(pilha)
-
-    while len(pilha) > 0:
-        temp = pilha.pop()
-        imprime_tabuleiro(temp)
-
-    print("Tamanho do Caminho: ", tamanho_caminho)
-
-
-def h1(tabuleiro):
-    """
-    Número de peças fora do lugar
-    """
-    a = 0
-    if tabuleiro[0][0] != 0:
-        a = a + 1
-    if tabuleiro[0][1] != 1:
-        a = a + 1
-    if tabuleiro[0][2] != 2:
-        a = a + 1
-    if tabuleiro[1][0] != 3:
-        a = a + 1
-    if tabuleiro[1][1] != 4:
-        a = a + 1
-    if tabuleiro[1][2] != 5:
-        a = a + 1
-    if tabuleiro[2][0] != 6:
-        a = a + 1
-    if tabuleiro[2][1] != 7:
-        a = a + 1
-    if tabuleiro[2][2] != 8:
-        a = a + 1
-
-    return a
-
-
-def h2(tabuleiro):
-    """
-    Distância de Manhattan
-    """
-    h = 0
-    for i in range(3):
-        for j in range(3):
-            if tabuleiro[i][j] == 0:
-                h = h + abs(0 - i) + abs(0 - j)
-            if tabuleiro[i][j] == 1:
-                h = h + abs(0 - i) + abs(1 - j)
-            if tabuleiro[i][j] == 2:
-                h = h + abs(0 - i) + abs(2 - j)
-            if tabuleiro[i][j] == 3:
-                h = h + abs(1 - i) + abs(0 - j)
-            if tabuleiro[i][j] == 4:
-                h = h + abs(1 - i) + abs(1 - j)
-            if tabuleiro[i][j] == 5:
-                h = h + abs(1 - i) + abs(2 - j)
-            if tabuleiro[i][j] == 6:
-                h = h + abs(2 - i) + abs(0 - j)
-            if tabuleiro[i][j] == 7:
-                h = h + abs(2 - i) + abs(1 - j)
-            if tabuleiro[i][j] == 8:
-                h = h + abs(2 - i) + abs(2 - j)
-    return h
-
-
-def buscar(tipo_busca, tabuleiro_inicial):
-    queue = []
-    queue_nodos_rep = []
+    fronteira = [(heuristica(estado_inicial), next(desempate), estado_inicial)]
+    custo = {estado_inicial: 0}
+    pai = {estado_inicial: None}
+    fechados = set()
     total_nodos_visitados = 0
     total_nodos_criados = 0
+    maior_fronteira = 1
 
-    queue.append(tabuleiro_inicial)
-    queue_nodos_rep.append(tabuleiro_inicial)
-    print('\nProcessando ...\n\n\n')
+    while fronteira:
+        _, _, estado = heapq.heappop(fronteira)
+        if estado in fechados:
+            continue  # entrada antiga na heap, já existe um caminho melhor
+        fechados.add(estado)
+        total_nodos_visitados += 1
 
-    while len(queue) > 0:
-        nodo_temporario = queue.pop(0)
-        total_nodos_visitados = total_nodos_visitados + 1
+        if eh_estado_final(estado):
+            caminho = []
+            while estado is not None:
+                caminho.append(estado)
+                estado = pai[estado]
+            caminho.reverse()
+            return {
+                'caminho': caminho,
+                'total_nodos_visitados': total_nodos_visitados,
+                'total_nodos_criados': total_nodos_criados,
+                'maior_fronteira': maior_fronteira,
+            }
 
-        if eh_estado_final(nodo_temporario):
-            print("Fim de jogo!\n\n")
-            print(f'O total de nodos visitados:', total_nodos_visitados)
-            print(f'O total de nodos expandidos/criados:', total_nodos_criados)
-            print(f'O maior tamanho da fronteira durante a busca: {imprime_tabuleiro(nodo_temporario, off=True)} + estado inicial')
-            imprime_caminho(nodo_temporario)
-            break
+        for filho in expandir(estado):
+            total_nodos_criados += 1
+            novo_custo = custo[estado] + 1
+            if filho not in fechados and novo_custo < custo.get(filho, float('inf')):
+                custo[filho] = novo_custo
+                pai[filho] = estado
+                heapq.heappush(fronteira, (novo_custo + heuristica(filho), next(desempate), filho))
 
-        elif 'custo_uniforme' in tipo_busca:
-            nodos_filhos = expandir(nodo_temporario)
-            total_nodos_criados = len(nodos_filhos) + total_nodos_criados
+        maior_fronteira = max(maior_fronteira, len(fronteira))
 
-            for nodo in nodos_filhos:
-                existe = False
-
-                for x in queue_nodos_rep:
-                    if eh_repetido_tabuleiro(nodo, x):
-                        existe = True
-                        break
-
-                if existe == False:
-                    queue.append(nodo)
-                    queue_nodos_rep.append(nodo)
-
-        elif 'heuristica_simples' in tipo_busca:
-            # aqui soh vejo quantas peças estão fora do lugar
-            
-            nodos_filhos = expandir(nodo_temporario)
-            filhos_nao_repet = []
-            valor_heuristica = 9
-            total_nodos_criados = len(nodos_filhos) + total_nodos_criados
+    return None
 
 
-            for nodo in nodos_filhos:
-                existe = False
+def imprime_tabuleiro(estado):
+    for linha in range(LADO):
+        print(list(estado[linha * LADO:(linha + 1) * LADO]))
 
-                for x in queue_nodos_rep:
-                    if eh_repetido_tabuleiro(nodo, x):
-                        existe = True
-                        break
-                if not existe:
-                    filhos_nao_repet.append(nodo)
 
-            for nr in filhos_nao_repet:
-                if h1(nr) < valor_heuristica:
-                    valor_heuristica = h1(nr)
+def imprime_resultado(resultado):
+    if resultado is None:
+        print('Estado sem solução.')
+        return
 
-            for nr in filhos_nao_repet:
-                if h1(nr) == valor_heuristica:
-                    queue.append(nr)
-                    queue_nodos_rep.append(nr)
+    print('Fim de jogo!\n')
+    print('O total de nodos visitados:', resultado['total_nodos_visitados'])
+    print('O total de nodos expandidos/criados:', resultado['total_nodos_criados'])
+    print('O maior tamanho da fronteira durante a busca:', resultado['maior_fronteira'])
 
-        elif 'heuristica_distancia' in tipo_busca:
-            # baseado no livro Inteligência artifical, Russell e Norvig
-
-            nodos_filhos = expandir(nodo_temporario)
-            filhos_nao_repet = []
-            valor_heuristica = 1000
-            total_nodos_criados = len(nodos_filhos) + total_nodos_criados
-
-            for nodo in nodos_filhos:
-                existe = False
-
-                for x in queue_nodos_rep:
-                    if eh_repetido_tabuleiro(nodo, x):
-                        existe = True
-                        break
-
-                if not existe:
-                    filhos_nao_repet.append(nodo)
-
-            for nr in filhos_nao_repet:
-                if h2(nr) < valor_heuristica:
-                    valor_heuristica = h2(nr)
-
-            for nr in filhos_nao_repet:
-                if h2(nr) == valor_heuristica:
-                    queue.append(nr)
-                    queue_nodos_rep.append(nr)
+    print('\nCaminho para a solução:')
+    for passo, estado in enumerate(resultado['caminho']):
+        print(f'Passo {passo}')
+        imprime_tabuleiro(estado)
+    # o tamanho do caminho é o número de movimentos (o estado inicial não conta)
+    print('Tamanho do caminho:', len(resultado['caminho']) - 1)
 
 
 def main():
-    print("Estado inicial")
-    # tabuleiro_inicial = gerador_estado_aleatorio()
+    # estado teste; use gerador_estado_aleatorio() para um tabuleiro aleatório
+    estado_inicial = (1, 2, 3, 4, 0, 5, 8, 6, 7)
+    print('Estado inicial')
+    imprime_tabuleiro(estado_inicial)
 
-    # estado teste
-    tabuleiro_inicial = [[1, 2, 3], [4, 0, 5], [8, 6, 7], [0, None]]
-    imprime_tabuleiro(tabuleiro_inicial)
+    print('\nMeta para ganhar')
+    imprime_tabuleiro(META)
 
-    print("\nMeta para ganhar")
-    meta = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, None]]
-    imprime_tabuleiro(meta)
+    opcoes = list(HEURISTICAS)
+    print('\nAlgoritmos de busca:')
+    print('1: Custo Uniforme (sem heurística)')
+    print('2: A* com heurística simples (peças fora do lugar)')
+    print('3: A* com heurística de Distância Manhattan')
 
-    print('\nAlgoritmos de busca: ')
-    print("1: Custo Uniforme (sem heurística)")
-    print("2: A* com heurística simples")
-    print("3: A* com heurística de Distância Manhattan")
+    escolha = input('Informe uma opção: ').strip()
+    if escolha not in ('1', '2', '3'):
+        print('Opção inválida.')
+        return
 
-    algoritmo = int(input('Informe uma opção:'))
-
-    if algoritmo == 1:
-        buscar('custo_uniforme', tabuleiro_inicial)
-    elif algoritmo == 2:
-        buscar('heuristica_simples', tabuleiro_inicial)
-    elif algoritmo == 3:
-        buscar('heuristica_distancia', tabuleiro_inicial)
+    print('\nProcessando ...\n')
+    imprime_resultado(buscar(opcoes[int(escolha) - 1], estado_inicial))
 
 
 if __name__ == '__main__':
